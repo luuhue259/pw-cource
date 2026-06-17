@@ -78,3 +78,5 @@ Khớp tất cả các loại thẻ.
 | text() | Lấy text node trực tiếp của element (khớp chính xác) | //element[text()='exact text'] |
 | normalize-space() | Chuẩn hóa khoảng trắng (bỏ khoảng trắng thừa ở đầu, cuối, giữa) | normalize-space(string) |
 | contains() | Kiểm tra chứa chuỗi con (không cần khớp chính xác) | //element[contains(@attribute,'substring')] hoặc //element[contains(text(),'substring')] |
+
+
