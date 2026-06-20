@@ -1,25 +1,29 @@
 import { test } from '@playwright/test';
+import { RegisterPage } from '../students-submission/HueLuu/lessson-10/01-pom';
 
 test('Bài 1', async ({ page }) => {
+
+    const rPage = new RegisterPage( page );
+
     await test.step('Đi tới trang chủ material', async () => {
-        await page.goto("https://material.playwrightvn.com/");
+        await rPage.openMaterialPage();
     });
 
     await test.step('Click vao bai 1', async () => {
-        await page.locator("//a[@href='01-xpath-register-page.html']").click();
+        await rPage.gotoPage(rPage.xpathRegisterPage);
 
     });
 
     await test.step('input username: Hue Luu', async () => {
-        await page.locator("//input[@id='username']").fill("Hue Luu");
+        await rPage.fillUsername();
     });
 
     await test.step('input email:luuhue@gmail.com', async () => {
-        await page.locator("//input[@id='email']").fill("luuhue@gmail.com");
+        await rPage.fillEmail();
     });
 
     await test.step('check gender: Female', async () => {
-        await page.locator("//input[@id='female']").check();
+        await rPage.checkGender("female");
     });
 
     await test.step('check 2 Hobbies: Reading, travelling', async () => {
@@ -41,14 +45,17 @@ test('Bài 1', async ({ page }) => {
         await page.locator("//input[@id='dob']").fill("1998-09-25");
     });
 
-    await test.step('upload profile', async () => {
-        await page.locator("//input[@id='profile']").setInputFiles("C:/Users/hueluu/OneDrive - Fortna Inc/Pictures/Screenshots/Screenshot 2026-04-20 220244.png");
-    });
+    // await test.step('upload profile', async () => {
+    //     await page.locator("//input[@id='profile']").setInputFiles("C:/Users/hueluu/OneDrive - Fortna Inc/Pictures/Screenshots/Screenshot 2026-04-20 220244.png");
+    // });
 
 
     await test.step('input Biography', async () => {
         await page.locator("//textarea[@id='bio']").fill("Jane Smith is a software engineer with over 10 years of experience in web application development. She specializes in cloud technologies and distributed systems. Jane has led engineering teams at several technology companies and is passionate about mentoring junior developers. She holds a Bachelor's degree in Computer Science from the University of California, Berkeley.");
     });
+
+    await page.locator("//button[@type='submit']").click();
+
 
 
 

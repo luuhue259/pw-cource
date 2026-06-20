@@ -1,111 +1,62 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { PersonalNotePage } from '../students-submission/HueLuu/lessson-10/01-pom';
 
-test('Bài 1', async ({ page }) => {
+test('Bài 4', async ({ page, context }) => {
+    const pNote = new PersonalNotePage(page);
+    let notes: { title: string; content: string }[] = [];
+    let keyword = 'việt';
+
+    await test.step('Lấy 10 bài báo (tiêu đề + mô tả) từ VnExpress khoa học', async () => {
+        const vne = await context.newPage();
+        await vne.goto('https://vnexpress.net/khoa-hoc');
+        await vne.locator('article .title-news a').first().waitFor();
+        notes = await vne.locator('article').evaluateAll((articles) => {
+            const result: { title: string; content: string }[] = [];
+            for (const article of articles) {
+                const titleEl = article.querySelector('.title-news a') as HTMLElement | null;
+                const descEl = article.querySelector('.description') as HTMLElement | null;
+                const title = titleEl ? titleEl.innerText.trim() : '';
+                const content = descEl ? descEl.innerText.trim() : '';
+                if (title && content && result.length < 10) {
+                    result.push({ title, content });
+                }
+            }
+            return result;
+        });
+        await vne.close();
+        expect(notes.length).toBe(10);
+    });
+
+
     await test.step('Đi tới trang chủ material', async () => {
-        await page.goto("https://material.playwrightvn.com/");
+        await pNote.openMaterialPage();
     });
 
     await test.step('Click vao bai 4', async () => {
-        await page.locator("//a[@href='04-xpath-personal-notes.html']").click();
-
+        await pNote.personalNote.click();
     });
 
-    await test.step('Add note 1', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('click');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm click dùng để thực hiện click vào các phần tử trên trang web');
-        await page.click("//button[@id='add-note']");
-
+    await test.step('Add 10 note', async () => {
+        for (const note of notes) {
+            await pNote.addNote(note.title, note.content);
+        }
     });
-
-    await test.step('Add note 2', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('fill');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm fill dùng để điền văn bản vào các trường input hoặc textarea trên');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-    await test.step('Add note 3', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('type');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm type dùng để nhập từng ký tự một vào phần tử, mô phỏng hành vi gõ phím thực tế của người dùng');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-
-    await test.step('Add note 4', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('hover');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm hover dùng để di chuyển con trỏ chuột đến vị trí của phần tử, kích hoạt các hiệu ứng hover');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-
-    await test.step('Add note 5', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('check');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm check dùng để đánh dấu checkbox hoặc radio button, đảm bảo phần tử ở trạng thái checked');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-
-    await test.step('Add note 6', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('uncheck');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm uncheck dùng để bỏ đánh dấu checkbox, đảm bảo phần tử ở trạng thái unchecked');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-    await test.step('Add note 7', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('selectOption');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm selectOption dùng để chọn một hoặc nhiều option trong thẻ select dropdown');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-    await test.step('Add note 8 ', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('press');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm press dùng để mô phỏng việc nhấn phím bàn phím như Enter, Tab, Escape hoặc các phím khác');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-
-    await test.step('Add note 9', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('dblclick');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm dblclick dùng để thực hiện double click (nhấp đúp chuột) vào phần tử trên trang web');
-        await page.click("//button[@id='add-note']");
-
-    });
-
-
-    await test.step('Add note 10', async () => {
-
-        await page.locator("//input[@id='note-title']").fill('dragAndDrop');
-        await page.locator("//textarea[@id='note-content']").fill('Hàm dragAndDrop dùng để kéo một phần tử từ vị trí nguồn và thả vào vị trí đích trên trang web');
-        await page.click("//button[@id='add-note']");
-
-    });
-
 
     await test.step('Search key word: một hoặc nhiều', async () => {
-
-        await page.locator("//input[@id='search']").fill('một hoặc nhiều');
-
-
+        await page.locator("//input[@id='search']").fill(keyword);
     });
 
+    await test.step('Kiểm tra tất cả note search được đều chứa keyword', async () => {
+        const items = page.locator('#notes-list li');
+        const count = await items.count();
+        expect(count).toBeGreaterThan(0);
 
 
-
-
+        const kw = keyword.toLowerCase();
+        for (let i = 0; i < count; i++) {
+            const text = (await items.nth(i).innerText()).toLowerCase();
+            expect(text).toContain(kw);
+        }
+    });
 
 });
